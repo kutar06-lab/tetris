@@ -48,7 +48,7 @@
     font-weight: bold;
     color: #e94560;
   }
-  #next-canvas {
+  .next-canvas {
     background: #0d0d1a;
     border: 1px solid #333;
     border-radius: 4px;
@@ -105,7 +105,11 @@
     </div>
     <div class="panel-box">
       <div class="panel-label">Next</div>
-      <canvas id="next-canvas" width="120" height="80"></canvas>
+      <canvas id="next1-canvas" class="next-canvas" width="120" height="80"></canvas>
+    </div>
+    <div class="panel-box">
+      <div class="panel-label">Next 2</div>
+      <canvas id="next2-canvas" class="next-canvas" width="120" height="80"></canvas>
     </div>
     <div class="panel-box" id="controls">
       <div class="panel-label">Controls</div>
@@ -144,10 +148,12 @@ const SHAPES = {
 
 const canvas = document.getElementById('board');
 const ctx = canvas.getContext('2d');
-const nextCanvas = document.getElementById('next-canvas');
-const nextCtx = nextCanvas.getContext('2d');
+const next1Canvas = document.getElementById('next1-canvas');
+const next1Ctx = next1Canvas.getContext('2d');
+const next2Canvas = document.getElementById('next2-canvas');
+const next2Ctx = next2Canvas.getContext('2d');
 
-let board, piece, nextPiece, score, level, lines, gameOver, paused, dropInterval, lastTime, animId;
+let board, piece, nextPiece, nextPiece2, score, level, lines, gameOver, paused, dropInterval, lastTime, animId;
 
 function createBoard() {
   return Array.from({length: ROWS}, () => Array(COLS).fill(0));
@@ -195,7 +201,8 @@ function placePiece() {
       }
   clearLines();
   piece = nextPiece;
-  nextPiece = randomPiece();
+  nextPiece = nextPiece2;
+  nextPiece2 = randomPiece();
   if (!isValid(piece.shape, piece.x, piece.y)) { endGame(); return; }
   drawNext();
 }
@@ -272,20 +279,25 @@ function draw() {
         drawBlock(ctx, piece.x + c, piece.y + r, piece.color);
 }
 
-function drawNext() {
-  nextCtx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
-  const s = nextPiece.shape;
+function drawPieceOnCanvas(context, canvasEl, p) {
+  context.clearRect(0, 0, canvasEl.width, canvasEl.height);
+  const s = p.shape;
+  const nb = 24;
   const offX = Math.floor((4 - s[0].length) / 2);
   const offY = Math.floor((3 - s.length) / 2);
-  const nb = 24;
   for (let r = 0; r < s.length; r++)
     for (let c = 0; c < s[r].length; c++)
       if (s[r][c]) {
-        nextCtx.fillStyle = nextPiece.color;
-        nextCtx.fillRect((offX + c) * nb + 1, (offY + r) * nb + 1, nb - 2, nb - 2);
-        nextCtx.fillStyle = 'rgba(255,255,255,0.15)';
-        nextCtx.fillRect((offX + c) * nb + 1, (offY + r) * nb + 1, nb - 2, 4);
+        context.fillStyle = p.color;
+        context.fillRect((offX + c) * nb + 1, (offY + r) * nb + 1, nb - 2, nb - 2);
+        context.fillStyle = 'rgba(255,255,255,0.15)';
+        context.fillRect((offX + c) * nb + 1, (offY + r) * nb + 1, nb - 2, 4);
       }
+}
+
+function drawNext() {
+  drawPieceOnCanvas(next1Ctx, next1Canvas, nextPiece);
+  drawPieceOnCanvas(next2Ctx, next2Canvas, nextPiece2);
 }
 
 let dropCounter = 0;
@@ -310,6 +322,7 @@ function startGame() {
   gameOver = false; paused = false;
   piece = randomPiece();
   nextPiece = randomPiece();
+  nextPiece2 = randomPiece();
   document.getElementById('score').textContent = 0;
   document.getElementById('level').textContent = 1;
   document.getElementById('lines').textContent = 0;
